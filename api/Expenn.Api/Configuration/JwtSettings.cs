@@ -33,12 +33,7 @@ public class ActiveDirectorySettings
 public class EmailSettings
 {
     public string From { get; set; } = "Expenn <noreply@expenn.app>";
-    public string SmtpHost { get; set; } = string.Empty;
-    public int SmtpPort { get; set; } = 587;
-    public string SmtpUser { get; set; } = string.Empty;
-    public string SmtpPassword { get; set; } = string.Empty;
-    public bool SmtpSsl { get; set; } = true;
-    // Resend HTTP API (alternative to SMTP)
+    // Resend HTTP API (EMAIL_FROM / RESEND_API_KEY). Without a key, emails are logged, not sent.
     public string ResendApiKey { get; set; } = string.Empty;
 }
 

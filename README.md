@@ -157,21 +157,22 @@ The API is the single source of truth for data, auth, and business rules. Full b
 
 ## 🔧 Configuration
 
-All Compose configuration lives in the ignored root `.env`. The tracked `.env.example` lists the
-required variable names with intentionally empty values; fill the local copy before starting the
-stack.
+All configuration lives in the ignored root `.env` (local) and `.env.prod` (production), which
+share the tracked `.env.example` layout; see [LOCAL_DEVELOPMENT.md](./LOCAL_DEVELOPMENT.md#environment).
+Fill the local copy before starting the stack.
 
 | Variable | Purpose |
 |---|---|
 | `APP_URL` | Public web URL and allowed browser origin |
 | `API_URL` | Public API URL compiled into browser clients |
-| `STORAGE_URL` | Public MinIO URL returned for uploaded files |
-| `POSTGRES_PASSWORD` | PostgreSQL password |
-| `MINIO_PASSWORD` | MinIO password shared with the API |
+| `DATABASE_URL` / `POSTGRES_PASSWORD` | PostgreSQL connection URL and password |
+| `AUTH_SECRET` | API token-signing secret |
+| `MINIO_ENDPOINT` / `MINIO_PUBLIC_URL` / `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` | File storage |
+| `RESEND_API_KEY` / `EMAIL_FROM` | Email through Resend (optional) |
+| `ORS_API_KEY` | Route planning (optional) |
 | `RABBITMQ_PASSWORD` | RabbitMQ password shared with the API |
-| `JWT_SECRET` | API token-signing secret |
 
-⚠️ Change every password and secret before deployment. Optional email and SSO values are
+⚠️ Change every password and secret before deployment. Optional SSO values are
 documented in [api/README.md](./api/README.md) and [web/README.md](./web/README.md); inject them
 through the deployment platform when enabling those features.
 

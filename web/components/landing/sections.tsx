@@ -237,10 +237,9 @@ export function FinalCta({ account }: { account: LandingAccountState | null }) {
   return (
     <section className="pb-20 sm:pb-28" aria-labelledby="lp-final-title">
       <div className="lp-container">
-        <div className="lp-gradient-ring relative isolate overflow-hidden rounded-[2rem] bg-card px-5 py-14 text-center shadow-soft sm:px-12 sm:py-20">
-          <div className="absolute inset-0 -z-10 bg-hero" aria-hidden />
+        <div className="relative isolate overflow-hidden rounded-2xl border border-border bg-card px-5 py-14 text-center shadow-xs sm:px-12 sm:py-20">
           <div className="absolute inset-0 -z-10 grid-bg [mask-image:radial-gradient(60%_70%_at_50%_50%,black,transparent)]" aria-hidden />
-          <BrandMark className="mx-auto size-12" />
+          <BrandMark className="mx-auto size-10" />
           <h2 id="lp-final-title" className="lp-h2 mx-auto mt-6 max-w-2xl">
             {t.final.title}
           </h2>

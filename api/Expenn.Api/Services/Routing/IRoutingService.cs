@@ -31,5 +31,5 @@ public interface IRoutingService
 
 public static class RoutingErrors
 {
-    public const string NotConfigured = "Route planning is not configured. Set OpenRouteService__ApiKey.";
+    public const string NotConfigured = "Route planning is not configured. Set ORS_API_KEY.";
 }

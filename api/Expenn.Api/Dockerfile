@@ -42,20 +42,18 @@ COPY --from=build --chown=1001:1001 /app/publish .
 # environment variables (docker run -e, Compose env_file, Kubernetes secrets).
 # The .env file used for local development is intentionally NOT copied here.
 #
-# Required at runtime:
-#   ConnectionStrings__DefaultConnection  PostgreSQL DSN
-#   Jwt__Secret                           ≥32-char random secret
-#   Jwt__Issuer                           e.g. expenn-api
-#   Jwt__Audience                         e.g. expenn-clients
-#   Cors__AllowedOrigins__0               e.g. https://app.expenn.com
+# Required at runtime (same names as the repository-root .env.example):
+#   DATABASE_URL      postgresql://user:password@host:port/database
+#   AUTH_SECRET       ≥32-char random secret
+#   APP_URL           web origin allowed by CORS, e.g. https://app.expenn.com
+#   MINIO_ENDPOINT / MINIO_PUBLIC_URL / MINIO_ACCESS_KEY / MINIO_SECRET_KEY
+#   AllowedHosts      the API's hostnames, e.g. api.expenn.com
 #
 # Optional:
-#   ActiveDirectory__Enabled / __Mode / __Ldap* / __TenantId …
-#   Oidc__Enabled / __Authority / __ClientId / __ClientSecret …
-#   RabbitMq__Enabled / __Host / __Username / __Password …
-#   Email__From / __SmtpHost … or Email__ResendApiKey
-#   Storage__Endpoint / __AccessKey / __SecretKey / __Bucket …
-#   SKIP_MIGRATIONS=true                  Skip EF Core migrations on startup
+#   RESEND_API_KEY / EMAIL_FROM            Email through Resend
+#   ORS_API_KEY                            Route planning
+#   ActiveDirectory__* / Oidc__* / RabbitMq__*  Enterprise sign-in and queue
+#   SKIP_MIGRATIONS=true                   Skip EF Core migrations on startup
 #
 # See the repository-root .env.example and api/README.md.
 ENV ASPNETCORE_URLS=http://+:8080 \

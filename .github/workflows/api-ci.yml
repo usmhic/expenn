@@ -112,7 +112,7 @@ jobs:
         run: |
           jwt_secret="$(openssl rand -hex 32)"
           echo "::add-mask::$jwt_secret"
-          echo "Jwt__Secret=$jwt_secret" >> "$GITHUB_ENV"
+          echo "AUTH_SECRET=$jwt_secret" >> "$GITHUB_ENV"
 
       - uses: docker/setup-buildx-action@v3
 
@@ -132,15 +132,13 @@ jobs:
           # smoke test supplies placeholder values. Nothing here is contacted:
           # migrations are skipped and /health touches neither Postgres nor MinIO.
           docker run -d --name expenn-api-test -p 5000:8080 \
-            -e ConnectionStrings__DefaultConnection="Host=localhost;Database=expenn;Username=ci;Password=ci" \
+            -e DATABASE_URL="postgresql://ci:ci@localhost:5432/expenn" \
             -e SKIP_MIGRATIONS=true \
-            -e Jwt__Secret \
-            -e Jwt__Issuer=expenn-api \
-            -e Jwt__Audience=expenn-clients \
-            -e Storage__Endpoint=http://localhost:9000 \
-            -e Storage__AccessKey=ci \
-            -e Storage__SecretKey=ci-smoke-test \
-            -e Cors__AllowedOrigins__0=http://localhost:3000 \
+            -e AUTH_SECRET \
+            -e MINIO_ENDPOINT=http://localhost:9000 \
+            -e MINIO_ACCESS_KEY=ci \
+            -e MINIO_SECRET_KEY=ci-smoke-test \
+            -e APP_URL=http://localhost:3000 \
             -e AllowedHosts=localhost \
             expenn-api:pr-test
 

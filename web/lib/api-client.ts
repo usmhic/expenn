@@ -16,8 +16,8 @@
 
 const API_BASE =
   typeof window === 'undefined'
-    ? (process.env.DOTNET_API_URL ?? process.env.NEXT_PUBLIC_DOTNET_API_URL ?? 'http://localhost:5000')
-    : (process.env.NEXT_PUBLIC_DOTNET_API_URL ?? 'http://localhost:5000');
+    ? (process.env.API_INTERNAL_URL || process.env.API_URL || 'http://localhost:5000')
+    : (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000');
 
 /** Base URL of the .NET API for the current runtime (server or browser). */
 export const API_BASE_URL = API_BASE;

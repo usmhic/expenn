@@ -1,6 +1,6 @@
 import { RootProvider } from 'fumadocs-ui/provider/next';
-import '@fontsource-variable/inter';
-import '@fontsource-variable/bricolage-grotesque';
+// Inter with its optical-size axis: large headings get the Display cut automatically.
+import '@fontsource-variable/inter/opsz.css';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './global.css';
 import { Suspense } from 'react';

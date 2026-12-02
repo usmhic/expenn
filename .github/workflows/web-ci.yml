@@ -26,9 +26,8 @@ jobs:
       run:
         working-directory: web
     env:
-      NEXT_PUBLIC_APP_URL: http://localhost:3000
-      DOTNET_API_URL: http://localhost:5000
-      NEXT_PUBLIC_DOTNET_API_URL: http://localhost:5000
+      APP_URL: http://localhost:3000
+      API_URL: http://localhost:5000
 
     steps:
       - uses: actions/checkout@v4
@@ -83,10 +82,10 @@ jobs:
     outputs:
       digest: ${{ steps.build.outputs.digest }}
     env:
-      APP_URL: ${{ vars.NEXT_PUBLIC_APP_URL || 'https://app.expenn.com' }}
-      # Set DOTNET_API_URL as a GitHub repository variable (Settings → Variables)
-      # to override the default when building for staging or production.
-      DOTNET_API_URL: https://api.expenn.com
+      # Set APP_URL and API_URL as GitHub repository variables (Settings → Variables)
+      # to override the defaults when building for staging or production.
+      APP_URL: ${{ vars.APP_URL || vars.NEXT_PUBLIC_APP_URL || 'https://app.expenn.com' }}
+      API_URL: ${{ vars.API_URL || 'https://api.expenn.com' }}
 
     steps:
       - uses: actions/checkout@v4
@@ -120,7 +119,7 @@ jobs:
           cache-to: type=gha,mode=max
           build-args: |
             APP_URL=${{ env.APP_URL }}
-            NEXT_PUBLIC_DOTNET_API_URL=${{ env.DOTNET_API_URL }}
+            API_URL=${{ env.API_URL }}
 
   docker-test:
     name: Docker smoke test

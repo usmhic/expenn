@@ -14,21 +14,20 @@ RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
 # ── Build ─────────────────────────────────────────────────────────────────────
 FROM base AS builder
 
-# NEXT_PUBLIC_* vars are inlined at build time — everything else is runtime-only.
+# APP_URL and API_URL are inlined into the browser bundle at build time
+# (next.config exposes them as NEXT_PUBLIC_APP_URL / NEXT_PUBLIC_API_URL).
 # hadolint ignore=DL3044
 ARG APP_URL=http://localhost:3000
 # hadolint ignore=DL3044
-ARG NEXT_PUBLIC_DOTNET_API_URL=http://localhost:5000
+ARG API_URL=http://localhost:5000
 # hadolint ignore=DL3044
 ARG NEXT_PUBLIC_MAP_STYLE_URL=https://tiles.openfreemap.org/styles/liberty
 # hadolint ignore=DL3044
 ARG NEXT_PUBLIC_MAP_STYLE_URL_DARK=https://tiles.openfreemap.org/styles/dark
 
-# NEXT_PUBLIC_APP_URL is used in client-side links.
-# NEXT_PUBLIC_DOTNET_API_URL is used in client components that call the .NET API.
 # hadolint ignore=DL3044
-ENV NEXT_PUBLIC_APP_URL=$APP_URL \
-    NEXT_PUBLIC_DOTNET_API_URL=$NEXT_PUBLIC_DOTNET_API_URL \
+ENV APP_URL=$APP_URL \
+    API_URL=$API_URL \
     NEXT_PUBLIC_MAP_STYLE_URL=$NEXT_PUBLIC_MAP_STYLE_URL \
     NEXT_PUBLIC_MAP_STYLE_URL_DARK=$NEXT_PUBLIC_MAP_STYLE_URL_DARK
 
@@ -67,7 +66,8 @@ COPY --link --from=builder --chown=1001:1001 /app/.next/static     ./.next/stati
 # Secrets and connection strings are injected at container-start via env vars.
 # This app has no database or object-storage credentials of its own — it only
 # talks to the .NET API. Required at runtime:
-#   DOTNET_API_URL         Internal URL of the .NET API (server-side SSR calls)
+#   API_URL                Public URL of the .NET API
+#   API_INTERNAL_URL       Optional private URL for server-side calls (e.g. http://api:8080)
 #
 # See the repository-root .env.example and service READMEs. Database, auth,
 # email, storage, and OAuth/SSO config all live on the .NET API.

@@ -22,6 +22,9 @@ using Npgsql;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Read the workspace-wide names (AUTH_SECRET, DATABASE_URL, MINIO_*, …) from .env.
+builder.Configuration.AddEnvironmentAliases();
+
 // Refuse to boot on missing or unsafe production configuration. Runs before any
 // service is registered so the failure names the setting rather than surfacing
 // later as a confusing runtime error.

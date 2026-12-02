@@ -36,7 +36,6 @@
     <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
 
     <!-- Email -->
-    <PackageReference Include="MailKit" Version="4.17.0" />
 
     <!-- S3 / MinIO -->
     <PackageReference Include="AWSSDK.S3" Version="3.7.421.1" />

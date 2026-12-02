@@ -332,7 +332,7 @@ export function TripPlanner({
               <AlertTriangle className="mt-0.5 size-4 shrink-0 text-primary" />
               <span>
                 Place search and routes need OpenRouteService, which isn&apos;t set up on this server. You can still click the map to pin stops.
-                An admin can enable it with <code className="rounded bg-muted px-1">OpenRouteService__ApiKey</code>.
+                An admin can enable it with <code className="rounded bg-muted px-1">ORS_API_KEY</code>.
               </span>
             </div>
           ))}

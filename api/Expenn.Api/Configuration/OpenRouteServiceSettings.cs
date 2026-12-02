@@ -2,7 +2,7 @@ namespace Expenn.Api.Configuration;
 
 /// <summary>
 /// Optional route planning and place search through OpenRouteService.
-/// Bound from the "OpenRouteService" section (env vars: OpenRouteService__ApiKey, …).
+/// Bound from the "OpenRouteService" section; ORS_API_KEY sets the key.
 /// Without an API key the API still runs; routing endpoints answer 503.
 /// </summary>
 public class OpenRouteServiceSettings

@@ -25,24 +25,23 @@ export function Hero({ account }: { account: LandingAccountState | null }) {
       <div className="lp-container pb-16 pt-14 text-center sm:pb-24 sm:pt-20 lg:pt-24">
         <Link
           href="#trips"
-          className="lp-rise group inline-flex max-w-full items-center gap-2 rounded-full border border-border bg-card/80 py-1 pl-1 pr-3 text-xs font-medium text-foreground shadow-xs transition-colors hover:border-border-strong sm:text-sm"
+          className="lp-rise group inline-flex max-w-full items-center gap-2.5 rounded-md border border-border bg-card py-1 pl-2 pr-2.5 text-xs font-medium text-muted-foreground shadow-xs transition-colors hover:border-border-strong hover:text-foreground sm:text-[0.8125rem]"
         >
-          <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground sm:text-xs">
-            {t.hero.badgeNew}
-          </span>
+          <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-primary">{t.hero.badgeNew}</span>
+          <span className="h-3.5 w-px bg-border-strong" aria-hidden />
           <span className="truncate">{t.hero.badge}</span>
           <ChevronRight className="size-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />
         </Link>
 
         <h1
           id="lp-hero-title"
-          className="lp-rise lp-rise-1 mx-auto mt-7 max-w-5xl font-display text-[2.5rem] font-semibold leading-[1.02] tracking-[-0.045em] text-ink min-[400px]:text-[2.75rem] sm:text-6xl lg:text-[5rem]"
+          className="lp-rise lp-rise-1 mx-auto mt-7 max-w-4xl font-display text-[2.375rem] font-semibold leading-[1.06] tracking-[-0.035em] text-ink min-[400px]:text-[2.625rem] sm:text-[3.5rem] lg:text-[4.25rem]"
         >
           {t.hero.title1}{" "}
-          <span className="text-gradient-brand sm:block">{t.hero.title2}</span>
+          <span className="text-muted-foreground sm:block">{t.hero.title2}</span>
         </h1>
 
-        <p className="lp-rise lp-rise-2 lp-lead mx-auto mt-6 max-w-2xl sm:text-xl sm:leading-relaxed">{t.hero.sub}</p>
+        <p className="lp-rise lp-rise-2 lp-lead mx-auto mt-6 max-w-[40rem] sm:text-lg sm:leading-relaxed">{t.hero.sub}</p>
 
         <div className="lp-rise lp-rise-3 mt-9 flex flex-col items-stretch justify-center gap-3 min-[480px]:flex-row min-[480px]:items-center">
           {dashboardHref ? (
@@ -83,9 +82,9 @@ export function Hero({ account }: { account: LandingAccountState | null }) {
           <TripCostMock />
         </div>
 
-        <div className="mx-auto mt-16 max-w-4xl sm:mt-20">
-          <p className="text-xs font-medium uppercase tracking-[0.14em] text-subtle">{t.builtOn.label}</p>
-          <ul className="mt-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 font-display text-[0.9375rem] font-semibold tracking-tight text-muted-foreground sm:text-lg">
+        <div className="mx-auto mt-16 max-w-5xl border-y border-border py-6 sm:mt-20">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-subtle">{t.builtOn.label}</p>
+          <ul className="mt-4 flex flex-wrap items-center justify-center gap-x-10 gap-y-3 text-[0.9375rem] font-semibold tracking-tight text-muted-foreground">
             {t.builtOn.items.map((item) => (
               <li key={item}>{item}</li>
             ))}

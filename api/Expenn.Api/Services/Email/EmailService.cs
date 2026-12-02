@@ -1,8 +1,5 @@
 using Expenn.Api.Configuration;
-using MailKit.Net.Smtp;
-using MailKit.Security;
 using Microsoft.Extensions.Options;
-using MimeKit;
 using System.Net.Http.Headers;
 using System.Text.Json;
 
@@ -44,42 +41,12 @@ public class EmailService(IOptions<EmailSettings> opts, ILogger<EmailService> lo
 
     private async Task SendAsync(string to, string subject, string html, CancellationToken ct)
     {
-        if (!string.IsNullOrEmpty(_settings.ResendApiKey))
+        if (string.IsNullOrEmpty(_settings.ResendApiKey))
         {
-            await SendViaResendAsync(to, subject, html, ct);
+            logger.LogWarning("Email not sent — RESEND_API_KEY is not configured. To: {To} Subject: {Subject}", to, subject);
             return;
         }
 
-        if (string.IsNullOrEmpty(_settings.SmtpHost))
-        {
-            logger.LogWarning("Email not sent — no SMTP or Resend configured. To: {To} Subject: {Subject}", to, subject);
-            return;
-        }
-
-        await SendViaSmtpAsync(to, subject, html, ct);
-    }
-
-    private async Task SendViaSmtpAsync(string to, string subject, string html, CancellationToken ct)
-    {
-        var message = new MimeMessage();
-        message.From.Add(MailboxAddress.Parse(_settings.From));
-        message.To.Add(MailboxAddress.Parse(to));
-        message.Subject = subject;
-        message.Body = new TextPart("html") { Text = html };
-
-        using var client = new SmtpClient();
-        var secureOption = _settings.SmtpSsl ? SecureSocketOptions.StartTls : SecureSocketOptions.None;
-        await client.ConnectAsync(_settings.SmtpHost, _settings.SmtpPort, secureOption, ct);
-
-        if (!string.IsNullOrEmpty(_settings.SmtpUser))
-            await client.AuthenticateAsync(_settings.SmtpUser, _settings.SmtpPassword, ct);
-
-        await client.SendAsync(message, ct);
-        await client.DisconnectAsync(true, ct);
-    }
-
-    private async Task SendViaResendAsync(string to, string subject, string html, CancellationToken ct)
-    {
         using var http = new HttpClient();
         http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", _settings.ResendApiKey);
 

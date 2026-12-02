@@ -33,50 +33,30 @@ cp .env.example .env
 docker compose up --build api
 ```
 
-For native API work, start `db`, `minio`, `minio-init`, and `rabbitmq` with Compose, then run `dotnet run --project api/Expenn.Api/Expenn.Api.csproj` with the required ASP.NET Core variables exported by your shell.
+For native API work, start `db`, `minio`, `minio-init`, and `rabbitmq` with Compose, then run `node scripts/with-root-env.mjs --api dotnet run --project api/Expenn.Api --no-launch-profile` from the repository root so the root `.env` is loaded.
 
 On startup the API creates the target database if it doesn't exist yet and applies pending EF Core migrations — in every environment, since this API is the sole owner of the schema. Set `SKIP_MIGRATIONS=true` when a separate migration step/job handles it instead (e.g. to avoid every replica racing to migrate in a multi-instance deployment).
 
 ## Environment variables
 
-Double-underscore (`__`) maps to config section nesting: `Jwt__Secret` → `Jwt.Secret`.
-
-The root `.env.example` contains only the required variable names, with
-intentionally empty values. Compose maps those concise names to the ASP.NET Core
-settings below.
+The API reads the same names as the root `.env.example` (shared by `.env` and
+`.env.prod`); `Configuration/EnvironmentAliases.cs` maps them onto the ASP.NET
+settings. Advanced settings below keep ASP.NET's double-underscore form
+(`Oidc__Authority` → `Oidc.Authority`).
 
 ### Minimum required
 
 | Variable | Description |
 |---|---|
-| `ConnectionStrings__DefaultConnection` | PostgreSQL DSN |
-| `Jwt__Secret` | ≥32-char random string (`openssl rand -base64 48`) |
-| `Jwt__Issuer` | Token issuer label, e.g. `expenn-api` |
-| `Jwt__Audience` | Token audience label, e.g. `expenn-clients` |
-| `Cors__AllowedOrigins__0` | Web app origin, e.g. `http://localhost:3000` |
+| `DATABASE_URL` | `postgresql://user:password@host:port/database` (query options such as `?sslmode=require` pass through) |
+| `AUTH_SECRET` | ≥32-char random string (`openssl rand -base64 48`) |
+| `APP_URL` | Web app origin allowed by CORS, e.g. `http://localhost:3001` |
+| `MINIO_ENDPOINT`, `MINIO_PUBLIC_URL`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY` | MinIO or any S3-compatible storage |
 
 ### Optional groups
 
-**Email** — choose one:
-```
-Email__ResendApiKey=
-# or SMTP:
-Email__SmtpHost=smtp.example.com
-Email__SmtpPort=587
-Email__SmtpUser=user@example.com
-Email__SmtpPassword=
-Email__SmtpSsl=true
-```
-
-**File storage** (MinIO / S3):
-```
-Storage__Endpoint=http://localhost:9000
-Storage__PublicUrl=http://localhost:9000
-Storage__AccessKey=
-Storage__SecretKey=
-Storage__Bucket=expenn
-Storage__UsePathStyle=true
-```
+**Email** (Resend): `RESEND_API_KEY` and `EMAIL_FROM`. Without a key, emails are logged
+instead of sent.
 
 **Active Directory:**
 ```
@@ -109,15 +89,9 @@ Oidc__MobileCallbackUrl=expenn://auth/oidc-callback
 ```
 
 **Route planning — OpenRouteService (optional):**
-```
-OpenRouteService__ApiKey=            # empty = routing off; the API still starts
-OpenRouteService__BaseUrl=https://api.openrouteservice.org
-OpenRouteService__TimeoutSeconds=10
-```
-
 | Variable | Description |
 |---|---|
-| `OpenRouteService__ApiKey` | OpenRouteService key, sent as the `Authorization` header. Empty disables routing: routing and place endpoints return `503`, `GET /api/routing/status` reports `enabled: false`, and itineraries are saved without a route. |
+| `ORS_API_KEY` | OpenRouteService key, sent as the `Authorization` header. Empty disables routing: routing and place endpoints return `503`, `GET /api/routing/status` reports `enabled: false`, and itineraries are saved without a route. |
 | `OpenRouteService__BaseUrl` | Provider base URL (default `https://api.openrouteservice.org`); point it at a self-hosted ORS if you run one. |
 | `OpenRouteService__TimeoutSeconds` | Per-request timeout (default `10`). |
 
@@ -292,11 +266,13 @@ docker build -f Expenn.Api/Dockerfile -t expenn-api .
 
 # Run — pass all required env vars at startup
 docker run -p 5000:8080 \
-  -e ConnectionStrings__DefaultConnection="Host=host.docker.internal;Port=5432;Database=expenn;Username=postgres;Password=postgres" \
-  -e Jwt__Secret="your-secret-min-32-chars" \
-  -e Jwt__Issuer=expenn-api \
-  -e Jwt__Audience=expenn-clients \
-  -e Cors__AllowedOrigins__0=http://localhost:3000 \
+  -e DATABASE_URL="postgresql://postgres:postgres@host.docker.internal:5432/expenn" \
+  -e AUTH_SECRET="your-secret-min-32-chars" \
+  -e APP_URL=http://localhost:3000 \
+  -e MINIO_ENDPOINT=http://host.docker.internal:9000 \
+  -e MINIO_ACCESS_KEY=expenn \
+  -e MINIO_SECRET_KEY=your-minio-secret \
+  -e AllowedHosts=localhost \
   expenn-api
 ```
 
@@ -305,11 +281,7 @@ Health check: `GET /health` — returns `200` when the server is ready.
 
 ## Connecting the web app
 
-Export these values when running the web app outside Compose:
-```
-DOTNET_API_URL=http://localhost:5000
-NEXT_PUBLIC_DOTNET_API_URL=http://localhost:5000
-```
+The web app reads `API_URL` from the root `.env` (for example `http://localhost:5000`).
 
 ```ts
 // Server component (SSR)

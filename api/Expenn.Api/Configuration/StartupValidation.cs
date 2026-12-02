@@ -20,18 +20,18 @@ public static partial class StartupValidation
 
         var jwt = builder.Configuration.GetSection("Jwt").Get<JwtSettings>() ?? new JwtSettings();
         if (string.IsNullOrWhiteSpace(jwt.Secret))
-            errors.Add("Jwt__Secret is not set.");
+            errors.Add("AUTH_SECRET is not set.");
         else if (jwt.Secret.Length < MinJwtSecretLength)
-            errors.Add($"Jwt__Secret must be at least {MinJwtSecretLength} characters (got {jwt.Secret.Length}).");
+            errors.Add($"AUTH_SECRET must be at least {MinJwtSecretLength} characters (got {jwt.Secret.Length}).");
         else if (WeakSecretPattern().IsMatch(jwt.Secret))
-            errors.Add("Jwt__Secret looks like a placeholder value. Generate a random secret.");
+            errors.Add("AUTH_SECRET looks like a placeholder value. Generate a random secret.");
 
         if (string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("DefaultConnection")))
-            errors.Add("ConnectionStrings__DefaultConnection is not set.");
+            errors.Add("DATABASE_URL is not set.");
 
         var cors = builder.Configuration.GetSection("Cors").Get<CorsSettings>() ?? new CorsSettings();
         if (cors.AllowedOrigins.Length == 0)
-            errors.Add("Cors__AllowedOrigins__0 is not set. Production must not fall back to localhost origins.");
+            errors.Add("APP_URL is not set. Production must not fall back to localhost origins.");
         foreach (var origin in cors.AllowedOrigins)
         {
             if (origin == "*")
@@ -45,9 +45,9 @@ public static partial class StartupValidation
         // Storage is required for receipts and travel documents — the two things
         // this product exists to hold.
         var storage = builder.Configuration.GetSection("Storage").Get<StorageSettings>() ?? new StorageSettings();
-        if (string.IsNullOrWhiteSpace(storage.Endpoint)) errors.Add("Storage__Endpoint is not set.");
-        if (string.IsNullOrWhiteSpace(storage.AccessKey)) errors.Add("Storage__AccessKey is not set.");
-        if (string.IsNullOrWhiteSpace(storage.SecretKey)) errors.Add("Storage__SecretKey is not set.");
+        if (string.IsNullOrWhiteSpace(storage.Endpoint)) errors.Add("MINIO_ENDPOINT is not set.");
+        if (string.IsNullOrWhiteSpace(storage.AccessKey)) errors.Add("MINIO_ACCESS_KEY is not set.");
+        if (string.IsNullOrWhiteSpace(storage.SecretKey)) errors.Add("MINIO_SECRET_KEY is not set.");
 
         var ad = builder.Configuration.GetSection("ActiveDirectory").Get<ActiveDirectorySettings>() ?? new();
         if (ad is { Enabled: true, Mode: "ldap" })

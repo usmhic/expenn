@@ -58,18 +58,19 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     font-weight: 600;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--primary);
   }
 
   .lp-h2 {
     font-family: var(--font-display);
-    font-size: clamp(1.875rem, 1.35rem + 2.2vw, 3.25rem);
+    font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.75rem);
     font-weight: 600;
-    line-height: 1.06;
-    letter-spacing: -0.035em;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
     color: var(--ink);
     text-wrap: balance;
   }
@@ -122,8 +123,7 @@
 
   .lp-band {
     background:
-      radial-gradient(50% 70% at 100% 0%, oklch(0.74 0.135 176 / 0.16), transparent 70%),
-      radial-gradient(60% 80% at 0% 100%, oklch(0.55 0.215 266 / 0.3), transparent 70%),
+      radial-gradient(60% 80% at 0% 100%, oklch(0.51 0.2 265 / 0.18), transparent 70%),
       var(--lp-band);
     color: var(--lp-band-fg);
   }
@@ -163,8 +163,8 @@
     width: min(70rem, 120%);
     translate: -50% 0;
     border-radius: 999px;
-    background: radial-gradient(closest-side, color-mix(in oklab, var(--primary) 22%, transparent), transparent);
-    filter: blur(40px);
+    background: radial-gradient(closest-side, color-mix(in oklab, var(--primary) 9%, transparent), transparent);
+    filter: blur(48px);
   }
 
   .lp-rise {

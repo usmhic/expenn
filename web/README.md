@@ -22,18 +22,21 @@ cp .env.example .env
 docker compose up --build web
 ```
 
-For native web work, run `pnpm install` and `pnpm dev` with the API URLs exported by your shell.
+For native web work, run `pnpm install` and `pnpm dev`; `next.config.mjs` loads the root `.env`.
 
-The `.NET API` must be running at `DOTNET_API_URL` before the web app can serve authenticated pages
+The `.NET API` must be running at `API_URL` before the web app can serve authenticated pages
 — it owns the database, file storage, and all auth/email/OAuth config.
 
 ### Required environment variables
 
 | Variable | Description |
 |---|---|
-| `NEXT_PUBLIC_APP_URL` | Public URL of this web app, e.g. `http://localhost:3000` |
-| `DOTNET_API_URL` | Internal URL of the .NET API for server-side SSR calls |
-| `NEXT_PUBLIC_DOTNET_API_URL` | Public URL of the .NET API for client-side calls |
+| `APP_URL` | Public URL of this web app, e.g. `http://localhost:3001` |
+| `API_URL` | Public URL of the .NET API, e.g. `http://localhost:5000` |
+| `API_INTERNAL_URL` | Optional private API URL for server-side calls (Compose sets `http://api:8080`) |
+
+`next.config.mjs` exposes `APP_URL` and `API_URL` to the browser bundle as
+`NEXT_PUBLIC_APP_URL` / `NEXT_PUBLIC_API_URL` at build time.
 
 Database, auth, email, storage, and SSO configuration belongs to the [.NET API](../api/README.md).
 
@@ -41,7 +44,7 @@ Database, auth, email, storage, and SSO configuration belongs to the [.NET API](
 
 The web app delegates all authentication to the `.NET API`:
 
-1. Login page POSTs credentials to `DOTNET_API_URL/api/auth/*`
+1. Login page POSTs credentials to `API_URL/api/auth/*`
 2. On success, the API returns a JWT
 3. The web app stores it as an HTTP-only cookie (`expenn.token`)
 4. `middleware.ts` reads the cookie on every request, checks the `exp` claim, and redirects expired sessions to `/login`
@@ -114,15 +117,16 @@ npm run lint           # eslint
 ## Docker
 
 ```bash
-# Build — NEXT_PUBLIC_DOTNET_API_URL is baked in at build time
+# Build — APP_URL and API_URL are baked into the browser bundle
 docker build \
   --build-arg APP_URL=https://app.expenn.com \
-  --build-arg NEXT_PUBLIC_DOTNET_API_URL=https://api.expenn.com \
+  --build-arg API_URL=https://api.expenn.com \
   -t expenn-web .
 
 # Run — secrets and server-side URLs are injected at container start
 docker run -p 3000:3000 \
-  -e DOTNET_API_URL=http://expenn-api:8080 \
-  -e NEXT_PUBLIC_APP_URL=https://app.expenn.com \
+  -e API_URL=https://api.expenn.com \
+  -e API_INTERNAL_URL=http://expenn-api:8080 \
+  -e APP_URL=https://app.expenn.com \
   expenn-web
 ```
