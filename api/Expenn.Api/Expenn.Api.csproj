@@ -38,7 +38,7 @@
     <!-- Email -->
 
     <!-- S3 / MinIO -->
-    <PackageReference Include="AWSSDK.S3" Version="3.7.421.1" />
+    <PackageReference Include="AWSSDK.S3" Version="4.0.104.8" />
 
     <!-- Swagger -->
     <PackageReference Include="Swashbuckle.AspNetCore" Version="7.3.1" />
