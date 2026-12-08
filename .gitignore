@@ -85,3 +85,7 @@ Desktop.ini
 
 # Local / CI check evidence (uploaded separately by Actions)
 /ci-logs/
+
+# Local upgrade-tool state
+.tsupgrader/
+.github/modernize/
